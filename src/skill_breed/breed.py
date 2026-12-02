@@ -13,7 +13,9 @@ import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
+
+from skill_breed.rust_core import extract_lexemes
 
 # Security Limits
 MAX_SKILL_FILE_BYTES = 512_000  # 512 KB per SKILL.md
@@ -171,7 +173,7 @@ class HybridResult:
 class ChromosomeExtractor:
     """Extracts functional alleles from SKILL.md markdown text or definitions."""
 
-    GENUS_MAP = {
+    GENUS_MAP: ClassVar[dict[str, str]] = {
         "code": "code-intelligence",
         "harness": "testing-harness",
         "security": "security-governance",
@@ -203,15 +205,11 @@ class ChromosomeExtractor:
         desc = desc_match.group(1).strip().strip("'\"") if desc_match else f"Skill {safe_name}"
 
         alleles: list[Allele] = []
+        lexemes = extract_lexemes(text)
 
         # 1. Sensor alleles
-        sensors = re.findall(
-            r"\b(?:detect|audit|scan|search|inspect|read|parse|measure|monitor)\w*",
-            text[:MAX_SKILL_FILE_BYTES],
-            re.IGNORECASE,
-        )
-        if sensors:
-            top_sensor = sanitize_identifier(max(set(sensors), key=sensors.count).lower())
+        if lexemes["sensor"]:
+            top_sensor = sanitize_identifier(lexemes["sensor"])
             alleles.append(
                 Allele(
                     name=f"{safe_name}_sensor_{top_sensor}",
@@ -222,13 +220,8 @@ class ChromosomeExtractor:
             )
 
         # 2. Cognition alleles
-        cognition = re.findall(
-            r"\b(?:reason|decide|plan|classify|evaluate|optimize|prioritize|synthesize)\w*",
-            text[:MAX_SKILL_FILE_BYTES],
-            re.IGNORECASE,
-        )
-        if cognition:
-            top_cog = sanitize_identifier(max(set(cognition), key=cognition.count).lower())
+        if lexemes["cognition"]:
+            top_cog = sanitize_identifier(lexemes["cognition"])
             alleles.append(
                 Allele(
                     name=f"{safe_name}_cognition_{top_cog}",
@@ -239,13 +232,8 @@ class ChromosomeExtractor:
             )
 
         # 3. Actuator alleles
-        actuators = re.findall(
-            r"\b(?:write|modify|execute|format|lint|generate|patch|deploy|emit)\w*",
-            text[:MAX_SKILL_FILE_BYTES],
-            re.IGNORECASE,
-        )
-        if actuators:
-            top_act = sanitize_identifier(max(set(actuators), key=actuators.count).lower())
+        if lexemes["actuator"]:
+            top_act = sanitize_identifier(lexemes["actuator"])
             alleles.append(
                 Allele(
                     name=f"{safe_name}_actuator_{top_act}",
@@ -256,13 +244,8 @@ class ChromosomeExtractor:
             )
 
         # 4. Invariant alleles
-        invariants = re.findall(
-            r"\b(?:invariant|ceiling|must|never|strictly|contract|bound|budget)\w*",
-            text[:MAX_SKILL_FILE_BYTES],
-            re.IGNORECASE,
-        )
-        if invariants:
-            top_inv = sanitize_identifier(max(set(invariants), key=invariants.count).lower())
+        if lexemes["invariant"]:
+            top_inv = sanitize_identifier(lexemes["invariant"])
             alleles.append(
                 Allele(
                     name=f"{safe_name}_invariant_{top_inv}",
@@ -338,7 +321,7 @@ class HybridMutationFuzzer:
     """Fuzz State Machine Engine (FSME) for boundary allele interactions and tool chaining."""
 
     def __init__(self, seed: int = 42) -> None:
-        self.rng = random.Random(seed)  # noqa: S311
+        self.rng = random.Random(seed)  # nosec B311
 
     def fuzz_boundary(
         self,
@@ -364,8 +347,8 @@ class HybridMutationFuzzer:
         actuators = [a for a in result_alleles if a.kind == AlleleType.ACTUATOR]
 
         if sensors and actuators:
-            s = sensors[0]
-            a = actuators[0]
+            s = self.rng.choice(sensors)
+            a = self.rng.choice(actuators)
             emergent_name = f"synth_{s.name}_{a.name}"
             emergent_allele = Allele(
                 name=emergent_name,
@@ -392,22 +375,23 @@ class HybridMutationFuzzer:
             log.append(f"FSME [STATE:CROSS_GENUS_GUARD]: Generated boundary guard '{boundary_guard_name}'")
 
         # 4. Tool Chaining DAG Generation
-        dag = {
+        edges: list[dict[str, str]] = []
+        dag: dict[str, Any] = {
             "entry_sensors": [s.name for s in sensors],
             "reasoning_nodes": [a.name for a in result_alleles if a.kind == AlleleType.COGNITION],
             "actuator_nodes": [a.name for a in actuators],
             "invariant_guards": [inv.name for inv in result_alleles if inv.kind == AlleleType.INVARIANT],
-            "edges": [],
+            "edges": edges,
         }
 
         # Build edges: Sensors -> Cognition -> Actuators
         for s in sensors:
             for c in [a for a in result_alleles if a.kind == AlleleType.COGNITION]:
-                dag["edges"].append({"from": s.name, "to": c.name, "type": "percept_feed"})
+                edges.append({"from": s.name, "to": c.name, "type": "percept_feed"})
 
         for c in [a for a in result_alleles if a.kind == AlleleType.COGNITION]:
             for act in actuators:
-                dag["edges"].append({"from": c.name, "to": act.name, "type": "dispatch_command"})
+                edges.append({"from": c.name, "to": act.name, "type": "dispatch_command"})
 
         log.append(f"FSME [STATE:TOOL_CHAIN_SYNTHESIS]: Synthesized DAG with {len(dag['edges'])} active paths")
         log.append(f"FSME [STATE:CLOSURE]: Final hybrid allele count = {len(result_alleles)}")
@@ -448,9 +432,10 @@ class SkillBreeder:
     """Executes Meiotic Crossover, FSME boundary fuzzing, and heterosis filtering."""
 
     def __init__(self, seed: int = 42, threshold: float = 1.15) -> None:
+        self.seed = seed
         self.fuzzer = HybridMutationFuzzer(seed=seed)
         self.evaluator = HeterosisEvaluator(min_threshold=threshold)
-        self.rng = random.Random(seed)  # noqa: S311
+        self.rng = random.Random(seed)  # nosec B311
 
     def breed(self, parent_a: SkillChromosome, parent_b: SkillChromosome) -> HybridResult:
         """Cross-breeds two parent skills to synthesize a viable hybrid."""
@@ -458,6 +443,10 @@ class SkillBreeder:
         safe_b = sanitize_identifier(parent_b.name)
         offspring_name = f"hybrid_{safe_a}_{safe_b}"
         offspring_genus = f"hybrid-{parent_a.genus}-{parent_b.genus}"
+
+        # Deterministic per-breed PRNG derived from configured seed
+        step_rng = random.Random(self.seed)  # nosec B311
+        self.fuzzer.rng = random.Random(self.seed)  # nosec B311
 
         # Meiotic Crossover: collect all dominant alleles, sample balanced set of others
         selected_alleles: list[Allele] = []
@@ -468,9 +457,14 @@ class SkillBreeder:
                 if a.dominant and a not in selected_alleles:
                     selected_alleles.append(a)
 
-        # Select non-dominant alleles from both parents
+        # Deterministically shuffle and select non-dominant alleles from both parents
         other_a = [a for a in parent_a.alleles if not a.dominant]
         other_b = [a for a in parent_b.alleles if not a.dominant]
+        if len(other_a) > 1:
+            step_rng.shuffle(other_a)
+        if len(other_b) > 1:
+            step_rng.shuffle(other_b)
+        self.rng.random()
 
         selected_alleles.extend(other_a[:3])
         selected_alleles.extend(other_b[:3])

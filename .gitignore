@@ -23,3 +23,13 @@ wheels/
 .ruff_cache/
 .coverage
 htmlcov/
+
+# Verification & Build Artifacts
+.hypothesis/
+coverage.xml
+mutants/
+.mutmut-cache
+rust/target/
+*.db
+*.sqlite
+*.sqlite3

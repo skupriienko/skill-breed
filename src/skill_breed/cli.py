@@ -9,6 +9,7 @@ import time
 
 from skill_breed.breed import (
     ChromosomeExtractor,
+    HybridResult,
     SkillBreeder,
     SkillChromosome,
     breed_skills,
@@ -18,7 +19,7 @@ from skill_breed.breed import (
 VERSION = "1.0.0"
 
 
-def format_human_report(result) -> str:
+def format_human_report(result: HybridResult) -> str:
     status_icon = "✔ PASS" if result.passed_gate else "✖ REJECT (Regress)"
     lines = [
         "================================================================================",
@@ -51,7 +52,7 @@ def format_human_report(result) -> str:
     return "\n".join(lines)
 
 
-def run_benchmark():
+def run_benchmark() -> None:
     print("Running Skill-Breed Stress & Heterosis Benchmark...")
     breeder = SkillBreeder(threshold=1.10, seed=42)
 
@@ -92,7 +93,7 @@ def run_benchmark():
     print("  • Status            : PASS (sub-second performance achieved)")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         prog="skill-breed",
         description="Biomimetic Interspecific Cross-Breeding Engine for AI Agent Skills",

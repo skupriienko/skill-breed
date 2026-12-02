@@ -1,0 +1,23 @@
+[package]
+name = "skill-breed-rs"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Pure safe Rust lexeme extraction and heterosis kernel for skill-breed"
+
+[lib]
+name = "skill_breed_rs"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "skill-breed-rs"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

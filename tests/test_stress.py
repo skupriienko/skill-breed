@@ -1,20 +1,17 @@
 """Comprehensive unit, security, and stress tests for skill-breed."""
 
 import time
-import pytest
 from pathlib import Path
 
+import pytest
+
 from skill_breed.breed import (
+    MAX_SKILL_FILE_BYTES,
     Allele,
     AlleleType,
     ChromosomeExtractor,
-    HeterosisEvaluator,
-    HybridMutationFuzzer,
-    MAX_SKILL_FILE_BYTES,
     SkillBreeder,
     SkillChromosome,
-    breed_skills,
-    safe_resolve_path,
     sanitize_identifier,
 )
 
