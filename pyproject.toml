@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skill-breed"
-version = "1.0.0"
-description = "Biomimetic Interspecific Cross-Breeding Engine for AI Agent Skills"
+version = "1.0.1"
+description = "Stop context-window bloat and dropped safety invariants when merging AI agent skills: decomposes SKILL.md into 4 allele classes, runs seeded meiotic crossover with 100% invariant preservation, and gates hybrids via a pure safe Rust heterosis kernel."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [
+    { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
+]
+maintainers = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
 ]
 keywords = [

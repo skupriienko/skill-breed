@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 and [Calendar Versioning](https://calver.org/) (`YYYY.MM.DD.MICRO`).
 
+## [1.0.1] - 2026-12-08
+
+### Added
+- `docs/spec.md` technical specification covering `AlleleType`, `SkillChromosome`, `HybridResult`, `skill-breed-rs` worker protocol, and CLI subcommands.
+- `maintainers` metadata and pain-first description in `pyproject.toml`.
+
+### Changed
+- Updated `README.md` with version badge (`1.0.1`), `## Technical Architecture & Specialist Reference`, and `## Maintainer` sections.
+- Verified `cargo test` (4 passed), `pytest -q` (17 passed, 1 skipped), CLI subcommands, and `examples/*.py` on `gemini-env`.
+
 ## [1.0.0] - 2026.11.03.1
 
 ### Added

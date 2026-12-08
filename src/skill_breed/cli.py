@@ -16,7 +16,7 @@ from skill_breed.breed import (
     safe_resolve_path,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 def format_human_report(result: HybridResult) -> str:
@@ -198,7 +198,7 @@ def main() -> None:
             skill_md_content = f"""---
 name: {res.offspring_name}
 description: Hybrid agent skill synthesized from {res.parent_a} and {res.parent_b}
-version: 1.0.0
+version: 1.0.1
 genus: {res.offspring_genus}
 heterosis_score: {res.heterosis_score:.3f}
 ---
