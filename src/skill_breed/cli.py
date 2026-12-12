@@ -16,7 +16,7 @@ from skill_breed.breed import (
     safe_resolve_path,
 )
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 
 def format_human_report(result: HybridResult) -> str:

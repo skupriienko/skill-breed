@@ -1,6 +1,6 @@
 [package]
 name = "skill-breed-rs"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 license = "Apache-2.0"
 description = "Pure safe Rust lexeme extraction and heterosis kernel for skill-breed"
