@@ -15,7 +15,9 @@ def main() -> None:
         "Evaluate CVEs and execute minimal patches under strict contract.",
     )
     result = SkillBreeder(seed=42, threshold=1.15).breed(chrom_a, chrom_b)
-    print(f"Hybrid: {result.offspring_name} | passed={result.passed_gate} | score={result.heterosis_score:.2f}x")
+    print(
+        f"Hybrid: {result.offspring_name} | passed={result.passed_gate} | score={result.heterosis_score:.2f}x"
+    )
     print(result.to_mermaid())
 
 

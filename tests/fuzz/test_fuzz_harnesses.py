@@ -8,9 +8,10 @@ import sys
 import pytest
 
 from skill_breed.breed import ChromosomeExtractor, sanitize_identifier
-from skill_breed.rust_core import (
 
 atheris = pytest.importorskip("atheris")
+
+from skill_breed.rust_core import (
     extract_lexemes_fallback,
     extract_lexemes_via_rust,
     is_rust_available,

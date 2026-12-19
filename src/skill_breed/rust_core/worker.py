@@ -143,4 +143,6 @@ def batch_heterosis(
             return float(resp["ratio"]), bool(resp["passed"])
         except (OSError, EOFError, RuntimeError, ValueError):
             pass
-    return batch_heterosis_fallback(score_a, score_b, hybrid_score, same_genus, min_threshold)
+    return batch_heterosis_fallback(
+        score_a, score_b, hybrid_score, same_genus, min_threshold
+    )

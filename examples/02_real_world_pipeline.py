@@ -30,7 +30,9 @@ def main() -> None:
         for i in range(len(chroms)):
             for j in range(i + 1, len(chroms)):
                 res = breeder.breed(chroms[i], chroms[j])
-                print(f"{chroms[i].name} x {chroms[j].name} -> {res.offspring_name} ({res.heterosis_score:.2f}x)")
+                print(
+                    f"{chroms[i].name} x {chroms[j].name} -> {res.offspring_name} ({res.heterosis_score:.2f}x)"
+                )
 
 
 if __name__ == "__main__":

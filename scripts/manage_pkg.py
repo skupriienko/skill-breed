@@ -16,7 +16,11 @@ def _discover_pkg_dir() -> str:
     src = ROOT / "src"
     if src.is_dir():
         for child in sorted(src.iterdir()):
-            if child.is_dir() and not child.name.endswith(".egg-info") and (child / "__init__.py").is_file():
+            if (
+                child.is_dir()
+                and not child.name.endswith(".egg-info")
+                and (child / "__init__.py").is_file()
+            ):
                 return f"src/{child.name}"
     return "src"
 
@@ -57,7 +61,14 @@ def do_build() -> int:
 
 
 def do_clean() -> int:
-    for pattern in ("dist", "build", ".pytest_cache", ".mypy_cache", ".ruff_cache", "mutants"):
+    for pattern in (
+        "dist",
+        "build",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        "mutants",
+    ):
         target = ROOT / pattern
         if target.is_dir():
             shutil.rmtree(target, ignore_errors=True)
@@ -70,7 +81,9 @@ def do_clean() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Package lifecycle manager.")
-    parser.add_argument("action", choices=["lint", "typecheck", "test", "build", "clean", "verify"])
+    parser.add_argument(
+        "action", choices=["lint", "typecheck", "test", "build", "clean", "verify"]
+    )
     args = parser.parse_args()
     if args.action == "lint":
         return do_lint()

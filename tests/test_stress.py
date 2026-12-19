@@ -56,7 +56,13 @@ def test_breeding_meiosis_and_dag():
         "Static checks",
         alleles=[
             Allele("audit_tokens", AlleleType.SENSOR, "Audit", weight=1.1),
-            Allele("guard_secret", AlleleType.INVARIANT, "Block secret leaks", weight=2.0, dominant=True),
+            Allele(
+                "guard_secret",
+                AlleleType.INVARIANT,
+                "Block secret leaks",
+                weight=2.0,
+                dominant=True,
+            ),
         ],
     )
     s2 = SkillChromosome(
@@ -65,7 +71,13 @@ def test_breeding_meiosis_and_dag():
         "Git automation",
         alleles=[
             Allele("commit_push", AlleleType.ACTUATOR, "Pushes commits", weight=1.2),
-            Allele("guard_branch", AlleleType.INVARIANT, "Clean branch", weight=2.0, dominant=True),
+            Allele(
+                "guard_branch",
+                AlleleType.INVARIANT,
+                "Clean branch",
+                weight=2.0,
+                dominant=True,
+            ),
         ],
     )
     res = breeder.breed(s1, s2)
@@ -109,7 +121,9 @@ def test_stress_high_throughput_breeding():
             alleles=[
                 Allele(f"s_{i}", AlleleType.SENSOR, "Sensing", weight=1.0),
                 Allele(f"a_{i}", AlleleType.ACTUATOR, "Acting", weight=1.0),
-                Allele(f"i_{i}", AlleleType.INVARIANT, "Guard", weight=2.0, dominant=True),
+                Allele(
+                    f"i_{i}", AlleleType.INVARIANT, "Guard", weight=2.0, dominant=True
+                ),
             ],
         )
         for i in range(40)
@@ -128,4 +142,6 @@ def test_stress_high_throughput_breeding():
     elapsed = time.perf_counter() - t0
     assert total_bred >= 780
     assert elapsed < 1.5, f"Stress test took too long: {elapsed:.2f}s"
-    print(f"Bred {total_bred} skills in {elapsed:.3f}s ({total_bred / elapsed:.1f} ops/sec)")
+    print(
+        f"Bred {total_bred} skills in {elapsed:.3f}s ({total_bred / elapsed:.1f} ops/sec)"
+    )

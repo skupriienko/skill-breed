@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skill-breed"
-version = "1.0.2"
+version = "1.0.3"
 description = "Stop context-window bloat and dropped safety invariants when merging AI agent skills: decomposes SKILL.md into 4 allele classes, runs seeded meiotic crossover with 100% invariant preservation, and gates hybrids via a pure safe Rust heterosis kernel."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -43,7 +43,8 @@ dependencies = []
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.11.0",
-    "mypy>=1.14.0"
+    "mypy>=1.14.0",
+    "hypothesis>=6.100.0",
 ]
 
 [project.scripts]

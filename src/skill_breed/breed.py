@@ -133,7 +133,9 @@ class HybridResult:
             lines.append(f'        {m_id(s.name)}["[Sensor] {s.name}"]')
         lines.append("    end")
 
-        lines.append(f'    subgraph Cognition["Cognition Engine: {self.offspring_name}"]')
+        lines.append(
+            f'    subgraph Cognition["Cognition Engine: {self.offspring_name}"]'
+        )
         cogs = [a for a in self.alleles if a.kind == AlleleType.COGNITION]
         for c in cogs:
             lines.append(f'        {m_id(c.name)}{{"[Cognition] {c.name}"}}')
@@ -202,7 +204,11 @@ class ChromosomeExtractor:
         # Bound frontmatter parsing to prevent regex backtracking
         bounded_head = text[:MAX_FRONTMATTER_BYTES]
         desc_match = re.search(r"^description:\s*([^\n]+)", bounded_head, re.MULTILINE)
-        desc = desc_match.group(1).strip().strip("'\"") if desc_match else f"Skill {safe_name}"
+        desc = (
+            desc_match.group(1).strip().strip("'\"")
+            if desc_match
+            else f"Skill {safe_name}"
+        )
 
         alleles: list[Allele] = []
         lexemes = extract_lexemes(text)
@@ -286,7 +292,9 @@ class ChromosomeExtractor:
                 ),
             ]
 
-        return SkillChromosome(name=safe_name, genus=genus, description=desc, alleles=alleles)
+        return SkillChromosome(
+            name=safe_name, genus=genus, description=desc, alleles=alleles
+        )
 
     @classmethod
     def load_skill_file(cls, path_input: Path | str) -> SkillChromosome:
@@ -303,9 +311,7 @@ class ChromosomeExtractor:
             name = path.parent.name if path.name == "SKILL.md" else path.stem
 
         if target_file.stat().st_size > MAX_SKILL_FILE_BYTES:
-            err_size = (
-                f"File size exceeds maximum safety limit ({target_file.stat().st_size} > {MAX_SKILL_FILE_BYTES} bytes)"
-            )
+            err_size = f"File size exceeds maximum safety limit ({target_file.stat().st_size} > {MAX_SKILL_FILE_BYTES} bytes)"
             raise ValueError(err_size)
 
         content = target_file.read_text(encoding="utf-8", errors="replace")
@@ -340,7 +346,9 @@ class HybridMutationFuzzer:
 
         # 1. Invariant Dominance Pass
         invariants = [a for a in result_alleles if a.kind == AlleleType.INVARIANT]
-        log.append(f"FSME [STATE:INVARIANT_CHECK]: {len(invariants)} boundary invariants verified as dominant")
+        log.append(
+            f"FSME [STATE:INVARIANT_CHECK]: {len(invariants)} boundary invariants verified as dominant"
+        )
 
         # 2. Sensor-Actuator Dialectical Synthesis
         sensors = [a for a in result_alleles if a.kind == AlleleType.SENSOR]
@@ -358,7 +366,9 @@ class HybridMutationFuzzer:
             )
             result_alleles.append(emergent_allele)
             emergent_caps.append(f"Autonomous feedback loop: {s.name} -> {a.name}")
-            log.append(f"FSME [STATE:DIALECTICAL_SYNTHESIS]: Generated emergent allele '{emergent_name}'")
+            log.append(
+                f"FSME [STATE:DIALECTICAL_SYNTHESIS]: Generated emergent allele '{emergent_name}'"
+            )
 
         # 3. Cross-Genus Boundary Invariant Synthesis
         if parent_a.genus != parent_b.genus:
@@ -371,16 +381,24 @@ class HybridMutationFuzzer:
                 dominant=True,
             )
             result_alleles.append(guard_allele)
-            emergent_caps.append(f"Cross-domain contract enforcement: {parent_a.genus} <-> {parent_b.genus}")
-            log.append(f"FSME [STATE:CROSS_GENUS_GUARD]: Generated boundary guard '{boundary_guard_name}'")
+            emergent_caps.append(
+                f"Cross-domain contract enforcement: {parent_a.genus} <-> {parent_b.genus}"
+            )
+            log.append(
+                f"FSME [STATE:CROSS_GENUS_GUARD]: Generated boundary guard '{boundary_guard_name}'"
+            )
 
         # 4. Tool Chaining DAG Generation
         edges: list[dict[str, str]] = []
         dag: dict[str, Any] = {
             "entry_sensors": [s.name for s in sensors],
-            "reasoning_nodes": [a.name for a in result_alleles if a.kind == AlleleType.COGNITION],
+            "reasoning_nodes": [
+                a.name for a in result_alleles if a.kind == AlleleType.COGNITION
+            ],
             "actuator_nodes": [a.name for a in actuators],
-            "invariant_guards": [inv.name for inv in result_alleles if inv.kind == AlleleType.INVARIANT],
+            "invariant_guards": [
+                inv.name for inv in result_alleles if inv.kind == AlleleType.INVARIANT
+            ],
             "edges": edges,
         }
 
@@ -391,10 +409,16 @@ class HybridMutationFuzzer:
 
         for c in [a for a in result_alleles if a.kind == AlleleType.COGNITION]:
             for act in actuators:
-                edges.append({"from": c.name, "to": act.name, "type": "dispatch_command"})
+                edges.append(
+                    {"from": c.name, "to": act.name, "type": "dispatch_command"}
+                )
 
-        log.append(f"FSME [STATE:TOOL_CHAIN_SYNTHESIS]: Synthesized DAG with {len(dag['edges'])} active paths")
-        log.append(f"FSME [STATE:CLOSURE]: Final hybrid allele count = {len(result_alleles)}")
+        log.append(
+            f"FSME [STATE:TOOL_CHAIN_SYNTHESIS]: Synthesized DAG with {len(dag['edges'])} active paths"
+        )
+        log.append(
+            f"FSME [STATE:CLOSURE]: Final hybrid allele count = {len(result_alleles)}"
+        )
 
         return result_alleles, emergent_caps, log, dag
 
@@ -437,7 +461,9 @@ class SkillBreeder:
         self.evaluator = HeterosisEvaluator(min_threshold=threshold)
         self.rng = random.Random(seed)  # nosec B311
 
-    def breed(self, parent_a: SkillChromosome, parent_b: SkillChromosome) -> HybridResult:
+    def breed(
+        self, parent_a: SkillChromosome, parent_b: SkillChromosome
+    ) -> HybridResult:
         """Cross-breeds two parent skills to synthesize a viable hybrid."""
         safe_a = sanitize_identifier(parent_a.name)
         safe_b = sanitize_identifier(parent_b.name)
@@ -475,7 +501,9 @@ class SkillBreeder:
         )
 
         # Evaluate Heterosis Gate
-        heterosis_score, passed = self.evaluator.evaluate(parent_a, parent_b, fuzzed_alleles)
+        heterosis_score, passed = self.evaluator.evaluate(
+            parent_a, parent_b, fuzzed_alleles
+        )
 
         emergent_concept = (
             f"Cross-species synthesis resolving boundary trade-offs between "

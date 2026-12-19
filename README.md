@@ -20,8 +20,12 @@ skill-breed benchmark
 ```python
 from skill_breed import ChromosomeExtractor, SkillBreeder
 
-a = ChromosomeExtractor.extract_from_text("code-auditor", "Scan AST. Never mutate source.")
-b = ChromosomeExtractor.extract_from_text("patch-runner", "Evaluate diff. Execute patch.")
+a = ChromosomeExtractor.extract_from_text(
+    "code-auditor", "Scan AST. Never mutate source."
+)
+b = ChromosomeExtractor.extract_from_text(
+    "patch-runner", "Evaluate diff. Execute patch."
+)
 hybrid = SkillBreeder(seed=42, threshold=1.15).breed(a, b)
 print(hybrid.offspring_name, hybrid.passed_gate, round(hybrid.heterosis_score, 2))
 ```

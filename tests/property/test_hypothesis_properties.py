@@ -14,7 +14,11 @@ from skill_breed.rust_core import (
 )
 
 
-@given(text=st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Z")), max_size=300))
+@given(
+    text=st.text(
+        alphabet=st.characters(whitelist_categories=("L", "N", "Z")), max_size=300
+    )
+)
 @settings(max_examples=50)
 def test_rust_and_python_lexeme_parity(text: str) -> None:
     fb = extract_lexemes_fallback(text)
@@ -37,7 +41,9 @@ class BreederPoolStateMachine(RuleBasedStateMachine):
                 "Base A",
                 alleles=[
                     Allele("s_a", AlleleType.SENSOR, "S", weight=1.2),
-                    Allele("inv_a", AlleleType.INVARIANT, "InvA", weight=2.0, dominant=True),
+                    Allele(
+                        "inv_a", AlleleType.INVARIANT, "InvA", weight=2.0, dominant=True
+                    ),
                 ],
             ),
             SkillChromosome(
@@ -46,12 +52,17 @@ class BreederPoolStateMachine(RuleBasedStateMachine):
                 "Base B",
                 alleles=[
                     Allele("a_b", AlleleType.ACTUATOR, "A", weight=1.3),
-                    Allele("inv_b", AlleleType.INVARIANT, "InvB", weight=2.0, dominant=True),
+                    Allele(
+                        "inv_b", AlleleType.INVARIANT, "InvB", weight=2.0, dominant=True
+                    ),
                 ],
             ),
         ]
 
-    @rule(idx_a=st.integers(min_value=0, max_value=1), idx_b=st.integers(min_value=0, max_value=1))
+    @rule(
+        idx_a=st.integers(min_value=0, max_value=1),
+        idx_b=st.integers(min_value=0, max_value=1),
+    )
     def breed_pair(self, idx_a: int, idx_b: int) -> None:
         pa = self.pool[idx_a % len(self.pool)]
         pb = self.pool[idx_b % len(self.pool)]
