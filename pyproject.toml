@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skill-breed"
+version = "1.0.3"
+description = "Stop context-window bloat and dropped safety invariants when merging AI agent skills: decomposes SKILL.md into 4 allele classes, runs seeded meiotic crossover with 100% invariant preservation, and gates hybrids via a pure safe Rust heterosis kernel."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
+]
+maintainers = [
+    { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
+]
+keywords = [
+    "ai-agents",
+    "agent-skills",
+    "cross-breeding",
+    "heterosis",
+    "interspecific-crossing",
+    "genetic-synthesis",
+    "fsm",
+    "skill-orchestration"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.11.0",
+    "mypy>=1.14.0",
+    "hypothesis>=6.100.0",
+]
+
+[project.scripts]
+skill-breed = "skill_breed.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/skupriienko/skill-breed"
+Repository = "https://github.com/skupriienko/skill-breed.git"
+Issues = "https://github.com/skupriienko/skill-breed/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-W error"
+markers = ["fuzz_long: long-running atheris fuzzing"]
+
+[tool.mutmut]
+paths_to_mutate = ["src/skill_breed/breed.py"]
+tests_dir = ["tests/"]
+also_copy = ["pyproject.toml", "README.md", "LICENSE", "NOTICE", "examples/", "src/skill_breed/rust_core/"]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]
+pytest_add_cli_args_test_selection = ["-m", "not fuzz_long", "--ignore=tests/fuzz", "--ignore=tests/property", "--ignore=tests/integration", "--ignore=tests/test_stress.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
